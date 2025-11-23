@@ -1,0 +1,153 @@
+CREATE DATABASE IF NOT EXISTS ecosm CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE ecosm;
+
+CREATE TABLE IF NOT EXISTS noticias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(255) NOT NULL,
+  contenido TEXT NOT NULL,
+  fecha_publicacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS wiki (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(255) NOT NULL,
+  categoria VARCHAR(100) NOT NULL,
+  descripcion TEXT NOT NULL,
+  imagen VARCHAR(255),
+  fecha_actualizacion DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS puntos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(255) NOT NULL,
+  tipo ENUM('punto_reciclaje','contenedor') NOT NULL,
+  lat DECIMAL(10,7) NOT NULL,
+  lng DECIMAL(10,7) NOT NULL,
+  direccion VARCHAR(255),
+  descripcion TEXT,
+  icono VARCHAR(100) DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS premios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre_supermercado VARCHAR(255) NOT NULL,
+  descripcion TEXT,
+  direccion VARCHAR(255),
+  contacto VARCHAR(255),
+  oferta VARCHAR(255),
+  fecha_actualizacion DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS reportes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  razon VARCHAR(150) NOT NULL,
+  descripcion TEXT NOT NULL,
+  ubicacion VARCHAR(255),
+  lat DECIMAL(10,7) DEFAULT NULL,
+  lng DECIMAL(10,7) DEFAULT NULL,
+  fotos TEXT, -- JSON con rutas
+  fecha_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  estado ENUM('pendiente','en_proceso','resuelto') DEFAULT 'pendiente'
+);
+
+CREATE TABLE IF NOT EXISTS metricas_basura (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  fecha DATE NOT NULL,
+  toneladas_recolectadas DECIMAL(10,2) DEFAULT 0,
+  toneladas_recicladas DECIMAL(10,2) DEFAULT 0
+);
+
+INSERT INTO noticias (titulo, contenido, fecha_publicacion) VALUES
+('Jornada de reciclaje en Belisario Porras', 'Vecinos y autoridades realizaron una jornada de reciclaje con excelentes resultados.', NOW()),
+('Instalan nuevos contenedores en Rufina Alfaro', 'Se han colocado 10 nuevos contenedores en puntos estratégicos.', NOW()),
+('San Miguelito celebra el ‘Día del Reciclaje’ con jornada especial en un centro comercial de la localidad', 'Con el objetivo de fomentar la conciencia ambiental y promover buenas prácticas de manejo de desechos, la Alcaldía de San Miguelito organiza una jornada especial para conmemorar el Día del Reciclaje este sábado 17 de mayo, de 10:00 a.m. a 12:00 m.d., en los estacionamientos frente a la entrada posterior de Metromall, cerca de Panafoto. La jornada busca no solo recolectar residuos, sino también educar a la población sobre la importancia del reciclaje para la sostenibilidad del medioambiente.', NOW()),
+('Crisis de basura en San Miguelito: vecinos piden acción urgente a las autoridades', 'En plena avenida Domingo Díaz, cerca de la estación del metro de Paraíso, los residuos se acumulan sin control. Vecinos denuncian que el lugar se ha convertido en un vertedero improvisado ante la indiferencia de las autoridades, quienes se disputan responsabilidades mientras aumentan los riesgos sanitarios y ambientales.', NOW());
+
+INSERT INTO wiki (nombre, categoria, descripcion) VALUES
+('Botella plástica (PET)','Plástico','Limpia, aplasta y deposita en el contenedor de plásticos.'),
+('Papel y cartón','Papel','Separa y dobla cajas; evita restos de comida.'),
+('Envase de yogurt','Plástico','Limpio y sin residuos de alimento. Tapa y envase separados.'),
+('Bolsas plásticas','Plástico','Asegúrate de que estén limpias y secas. Puedes agrupar varias.'),
+('Tapa de botella','Plástico','Puede reciclarse separada de la botella. Limpia y seca.'),
+('Envase de detergente','Plástico','Enjuagado completamente y sin residuos del producto.'),
+('Periódico','Papel','Seco y limpio. Evita periódicos manchados o húmedos.'),
+('Revista','Papel','Sin portadas plastificadas. Retira cualquier elemento no papel.'),
+('Caja de cereales','Papel','Desarmada y limpia. Sin residuos de alimento.'),
+('Sobres de papel','Papel','Sin ventanas de plástico. Remove clips o grapas.'),
+('Botella de vidrio','Vidrio','Limpia y sin tapas. No incluir vidrios rotos o cerámica.'),
+('Frasco de mermelada','Vidrio','Completamente limpio. Etiquetas papel pueden dejarse.'),
+('Tarro de conservas','Vidrio','Enjuagado y sin residuos de alimento.'),
+('Lata de aluminio','Metal','Aplastada para ahorrar espacio. Limpia y seca.'),
+('Lata de conservas','Metal','Enjuagada. Puede incluirse con etiqueta.'),
+('Aerosol vacío','Metal','Completamente vacío. No perforar o aplastar.'),
+('Tapas metálicas','Metal','Limpias y secas. Pueden agruparse.'),
+('Cáscaras de fruta','Orgánico','Ideal para compostaje. Evitar en contenedor general.'),
+('Restos vegetales','Orgánico','Aprovechables para compost o abono orgánico.'),
+('Baterías','Especiales','Nunca en contenedor general. Puntos de recogida específicos.'),
+('Electrodomésticos','Especiales','Puntos limpios o recogida especial. Reutilizar si funciona.'),
+('Medicamentos','Especiales','Farmacias o puntos SIGRE. Nunca por el desagüe.'),
+('Tetra Brik','Envases','Limpio y aplastado. Contenedor amarillo.'),
+('Ropa usada','Textil','Limpia y seca. Contenedores específicos o donación.'),
+('Aceite usado','Especiales','Never por el desagüe. Puntos de recogida especiales.');
+
+INSERT INTO puntos (nombre, tipo, lat, lng, direccion, descripcion, icono) VALUES
+('Arnulfo Arias Madrid - Mano de Piedra', 'voluminosos', 9.0710, -79.4532, 'Antigua piquera de Mano de Piedra', 'Acepta: Neveras, sillones, televisores, lavadoras, colchones, camas, aires acondicionados, estufas y microondas', 'couch'),
+('Belisario Porras - Junta Comunal', 'voluminosos', 9.0685, -79.4589, 'Frente a la Junta Comunal', 'Acepta: Neveras, sillones, televisores, lavadoras, colchones, camas, aires acondicionados, estufas y microondas', 'couch'),
+('Riba Smith San Miguelito', 'supermercado', 9.0698, -79.4615, 'Vía José Agustín Arango', 'Puntos de reciclaje para plásticos, vidrio y cartón', 'store'),
+('Supermercados El Machetazo San Miguelito', 'supermercado', 9.0662, -79.4550, 'Vía Simón Bolívar', 'Contenedores para reciclaje de envases y cartón', 'store'),
+('Price Smart San Miguelito', 'supermercado', 9.0734, -79.4598, 'Vía José Agustín Arango', 'Estación de reciclaje para miembros', 'store'),
+('Super 99 San Miguelito', 'supermercado', 9.0631, -79.4523, 'Vía Simón Bolívar', 'Puntos de acopio para materiales reciclables', 'store'),
+('El Fuerte San Miguelito', 'supermercado', 9.0705, -79.4572, 'Vía José Agustín Arango', 'Área de reciclaje para clientes', 'store'),
+('Centro de Acopio San Miguelito', 'punto_reciclaje', 9.0650, -79.4567, 'Calle C', 'Centro principal de acopio para diversos materiales reciclables', 'recycle'),
+('Mercado Público San Miguelito', 'punto_reciclaje', 9.0673, -79.4541, 'Vía Simón Bolívar', 'Puntos de reciclaje en el área del mercado', 'recycle'),
+('Parque Omar San Miguelito', 'punto_reciclaje', 9.0721, -79.4605, 'Cerca del Parque Omar', 'Contenedores de reciclaje en área pública', 'recycle');
+
+INSERT INTO premios (nombre_supermercado, descripcion, direccion, contacto, oferta) VALUES
+('Supermercado EcoDescuentos', '5% de descuento por cada 3 kg de plástico PET entregado', 'Vía José Agustín Arango, Plaza San Miguel', '(507) 234-5680', '5% por 3kg plástico'),
+('Riba Smith Eco', '10% de descuento al entregar 10 botellas plásticas o 5kg de cartón', 'Vía José Agustín Arango, San Miguelito', '(507) 234-5681', '10% por 10 botellas/5kg cartón'),
+('El Machetazo Recicla', 'Descuento del 15% en productos ecológicos por 4kg de reciclaje mixto', 'Vía Simón Bolívar, Centro Comercial Metro Mall', '(507) 234-5682', '15% en productos ecológicos'),
+('Price Smart EcoClub', '2x1 en productos seleccionados al reciclar 8kg de materiales', 'Vía José Agustín Arango, San Miguelito', '(507) 234-5683', '2x1 en productos seleccionados'),
+('Super 99 Verde', '$5 de descuento por cada 2kg de vidrio entregado', 'Vía Simón Bolívar, San Miguelito', '(507) 234-5684', '$5 descuento por 2kg vidrio'),
+('El Fuerte Sostenible', 'Descuento 20% en frutas y verduras por 3kg de plástico', 'Vía José Agustín Arango, San Miguelito', '(507) 234-5685', '20% en frutas/verduras'),
+('Supermercado BioMarket', 'Puntos canjeables por reciclaje: 1 punto por cada kg', 'Calle C, San Miguelito', '(507) 234-5686', 'Puntos canjeables'),
+('Megasuper Eco', 'Descuento 12% en compras mayores a $20 con 5kg de reciclaje', 'Av. Principal, San Miguelito', '(507) 234-5687', '12% en compras +$20'),
+('El Economico Verde', 'Producto gratis por cada 10 latas de aluminio recicladas', 'Vía Simón Bolívar, San Miguelito', '(507) 234-5688', 'Producto gratis por 10 latas'),
+('Supermercado Naturaleza', '15% de descuento permanente al unirse al club de reciclaje', 'Centro Comercial San Miguelito', '(507) 234-5689', '15% descuento permanente'),
+('UltraSuper Recicla', 'Doble de puntos en tarjeta de fidelidad por reciclar', 'Av. Central, San Miguelito', '(507) 234-5690', 'Doble puntos fidelidad'),
+('El Ahorrador Eco', '$3 de descuento inmediato por 2kg de cualquier material reciclable', 'Calle D, San Miguelito', '(507) 234-5691', '$3 descuento por 2kg'),
+('SuperCenter Sostenible', 'Descuento 25% en productos de limpieza ecológicos', 'Vía José Agustín Arango, San Miguelito', '(507) 234-5692', '25% en limpieza ecológica'),
+('Mi Bodega Verde', '10% de descuento los martes ecológicos con reciclaje', 'Calle E, San Miguelito', '(507) 234-5693', '10% martes ecológicos'),
+('MaxiPrecio Recicla', 'Tarjeta VIP gratuita al entregar 15kg de material reciclable', 'Av. Norte, San Miguelito', '(507) 234-5694', 'Tarjeta VIP gratuita');
+
+INSERT INTO metricas_basura (fecha, toneladas_recolectadas, toneladas_recicladas) VALUES
+(CURDATE(), 425.75, 42.30),
+(DATE_SUB(CURDATE(), INTERVAL 1 DAY), 418.90, 39.80),
+(DATE_SUB(CURDATE(), INTERVAL 2 DAY), 422.15, 41.20),
+(DATE_SUB(CURDATE(), INTERVAL 3 DAY), 415.60, 38.90),
+(DATE_SUB(CURDATE(), INTERVAL 4 DAY), 428.30, 43.10),
+(DATE_SUB(CURDATE(), INTERVAL 5 DAY), 419.75, 40.50),
+(DATE_SUB(CURDATE(), INTERVAL 6 DAY), 423.45, 41.80),
+(DATE_SUB(CURDATE(), INTERVAL 7 DAY), 412.20, 37.60),
+(DATE_SUB(CURDATE(), INTERVAL 8 DAY), 408.90, 36.20),
+(DATE_SUB(CURDATE(), INTERVAL 9 DAY), 415.30, 38.40),
+(DATE_SUB(CURDATE(), INTERVAL 10 DAY), 420.10, 39.70),
+(DATE_SUB(CURDATE(), INTERVAL 11 DAY), 417.85, 38.90),
+(DATE_SUB(CURDATE(), INTERVAL 12 DAY), 410.45, 37.10),
+(DATE_SUB(CURDATE(), INTERVAL 13 DAY), 405.60, 35.80),
+(DATE_SUB(CURDATE(), INTERVAL 14 DAY), 398.75, 34.20),
+(DATE_SUB(CURDATE(), INTERVAL 15 DAY), 402.30, 35.10),
+(DATE_SUB(CURDATE(), INTERVAL 16 DAY), 407.80, 36.50),
+(DATE_SUB(CURDATE(), INTERVAL 17 DAY), 412.45, 37.80),
+(DATE_SUB(CURDATE(), INTERVAL 18 DAY), 408.90, 36.90),
+(DATE_SUB(CURDATE(), INTERVAL 19 DAY), 415.20, 38.20),
+(DATE_SUB(CURDATE(), INTERVAL 20 DAY), 418.60, 39.10),
+(DATE_SUB(CURDATE(), INTERVAL 21 DAY), 395.40, 33.50),
+(DATE_SUB(CURDATE(), INTERVAL 22 DAY), 401.80, 35.80),
+(DATE_SUB(CURDATE(), INTERVAL 23 DAY), 406.25, 36.70),
+(DATE_SUB(CURDATE(), INTERVAL 24 DAY), 409.70, 37.40),
+(DATE_SUB(CURDATE(), INTERVAL 25 DAY), 413.90, 38.60),
+(DATE_SUB(CURDATE(), INTERVAL 26 DAY), 407.30, 37.10),
+(DATE_SUB(CURDATE(), INTERVAL 27 DAY), 411.45, 38.30),
+(DATE_SUB(CURDATE(), INTERVAL 28 DAY), 392.10, 32.80),
+(DATE_SUB(CURDATE(), INTERVAL 29 DAY), 398.75, 34.50),
+(DATE_SUB(CURDATE(), INTERVAL 30 DAY), 403.20, 35.90);

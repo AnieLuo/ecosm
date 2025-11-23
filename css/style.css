@@ -1,0 +1,44 @@
+/* style.css - estilo básico para Eco SM */
+body { font-family: Arial, Helvetica, sans-serif; margin:0; background:#f5f7fb; color:#222; }
+.container { width:95%; max-width:1100px; margin:0 auto; padding:20px; }
+.site-header { background:#2b8c2b; color:white; padding:10px 0; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+.header-inner { display:flex; justify-content:space-between; align-items:center; }
+.brand h1 { margin:0; font-size:1.6rem; }
+.slogan { margin:0; font-size:0.9rem; opacity:0.9; }
+.main-nav a { color:white; margin-left:15px; text-decoration:none; }
+.main-nav a:hover { text-decoration:underline; }
+.site-footer { background:#163f16; color:#dfeee0; padding:15px 0; margin-top:30px; }
+.legend {
+  background: white;
+  padding: 10px;
+  border-radius: 5px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+.legend h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+}
+.legend p {
+  margin: 5px 0;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+}
+.legend img {
+  margin-right: 5px;
+}
+h2 { color:#2b8c2b; margin-top:0; }
+.notica, .noticia { background:white; padding:12px; border-radius:6px; margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,0.05); }
+.search-form { margin:10px 0; }
+.search-form input[type="text"] { padding:8px; width:60%; }
+.search-form button { padding:8px 12px; }
+.report-form label { display:block; margin-bottom:10px; }
+.report-form input[type="text"], .report-form textarea, .report-form select { width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; }
+.report-form button { background:#2b8c2b; color:white; padding:10px 16px; border:none; border-radius:6px; cursor:pointer; }
+.report-form button:hover { opacity:0.95; }
+.wiki-list li, .premios-list li { background:white; padding:10px; margin-bottom:8px; border-radius:6px; }
+.legend { font-size:0.9em; color:#666; }
+@media (max-width:600px){
+  .header-inner { flex-direction:column; align-items:flex-start; }
+  .main-nav { margin-top:8px; }
+}
